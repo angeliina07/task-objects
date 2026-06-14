@@ -1,26 +1,56 @@
-/*
-  В функцию personUpdate() приходят данные в виде объекта, содержащую некую информацию о человеке.
-  Если этот человек является женщиной (свойство gender содержит значение 'female'), то из этого объекта
-  необходимо удалить свойство age, если оно есть.
-  Если этот человек является мужчиной (свойство gender содержит значение 'male'), следует убедиться,
-  что в этом объекте есть свойство income. Если его нет, необходимо его добавить
-  и присвоить начальное значение 100000.
-  Объект после манипуляций следует вернуть в качестве результата работы функции.
-*/
 export function personUpdate(data) {
+    if (data.gender === 'female') {
+        if (data.hasOwnProperty('age')) {
+            delete data.age;
+        }
+    } else if (data.gender === 'male') {
+        if (!data.hasOwnProperty('income')) {
+            data.income = 100000;
+        }
+    }
+    return data;
 }
 
-/*
-  В функцию objectFieldsList приходят три объекта с различными полями, список которых заранее неизвестен.
-  Верните список названий этих полей в алфавитном порядке в виде массива строк.
-*/
 export function objectFieldsList(obj1, obj2, obj3) {
+    const keys = new Set();
+
+    for (let key in obj1) {
+        if (obj1.hasOwnProperty(key)) keys.add(key);
+    }
+    for (let key in obj2) {
+        if (obj2.hasOwnProperty(key)) keys.add(key);
+    }
+    for (let key in obj3) {
+        if (obj3.hasOwnProperty(key)) keys.add(key);
+    }
+
+    return Array.from(keys).sort();
 }
 
-/*
-  Верните в результате работы функции массив с клонами объекта obj.
-  При этом каждый клон должен дополнительно содержать поле id со своим порядковым номером в массиве.
-  Количество клонов - count.
-*/
+function deepClone(obj) {
+    if (obj === null || typeof obj !== 'object') {
+        return obj;
+    }
+
+    if (Array.isArray(obj)) {
+        return obj.map((item) => deepClone(item));
+    }
+
+    const cloned = {};
+    for (let key in obj) {
+        if (obj.hasOwnProperty(key)) {
+            cloned[key] = deepClone(obj[key]);
+        }
+    }
+    return cloned;
+}
+
 export function objectClone(obj, count) {
+    const result = [];
+    for (let i = 0; i < count; i++) {
+        const clone = deepClone(obj);
+        clone.id = i;
+        result.push(clone);
+    }
+    return result;
 }
